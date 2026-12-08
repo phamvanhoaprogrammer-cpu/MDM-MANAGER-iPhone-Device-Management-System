@@ -7184,6 +7184,13 @@ html[data-theme=dark] body #toasts .nt .ni{background:color-mix(in srgb,var(--c)
 html body .autherr:not(:empty){margin:8px 0;padding:10px 12px;border-radius:10px;border:1px solid rgba(220,38,38,.3);border-left:4px solid #dc2626;background:rgba(220,38,38,.08);color:#b91c1c;font-size:13px;font-weight:600;line-height:1.45;text-align:left}
 html[data-theme=dark] body .autherr:not(:empty){color:#fca5a5}
 </style>
+<style id="wallet-icon-big">
+/* Icon số dư (đồng xu + nút nạp) to hơn */
+html body .walletchip img.ic-coin{width:38px!important;height:38px!important}
+html body .walletchip i.addbal img.ic-add{width:38px!important;height:38px!important}
+html body .walletchip{gap:10px;padding-top:5px;padding-bottom:5px}
+@media(max-width:360px){html body .walletchip img.ic-coin,html body .walletchip i.addbal img.ic-add{width:32px!important;height:32px!important}}
+</style>
 <style id="pwa-css">
 @media (display-mode:standalone){html,body{overscroll-behavior-y:contain}}
 #pwaBar{position:fixed;left:12px;right:12px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:5900;max-width:520px;margin:0 auto;display:none;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#1f2a3d;color:#fff;border:1px solid rgba(148,163,184,.35);box-shadow:0 14px 34px rgba(15,23,42,.45);font-family:inherit}
