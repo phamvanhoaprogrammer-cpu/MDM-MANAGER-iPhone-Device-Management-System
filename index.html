@@ -4703,6 +4703,8 @@ const LK_INFO = ['📞 : 0869 719 516 (Zalo)', 'Email : phamvanhoaprogrammer@gma
    Nếu tạo file cấu hình khi đang mở trang từ máy tính (file://), hãy điền link https của trang vào đây. */
 const SITE_URL = '';
 const lkSiteUrl = () => SITE_URL || (/^https?:$/.test(location.protocol) ? location.origin + location.pathname : '');
+/* Icon ngoài màn hình = đúng icon lúc "Thêm vào MH chính" (apple-touch-icon trong <head>) */
+function lkIconB64() { try { const l = document.querySelector('link[rel="apple-touch-icon"]'), h = l ? l.getAttribute('href') : ''; const m = /^data:image\/png;base64,([A-Za-z0-9+\/=]+)$/.exec(h || ''); return m ? m[1].replace(/(.{76})/g, '$1\n') : ''; } catch (e) { return ''; } }
 function lkConfigXml(model, o) {
   const slug = lkSlug(model), id = lkIdent(model), pin = o ? o.pin : getCfgPin(), okPin = /^\d{6}$/.test(pin) && (o ? !!o.on : getCfgSup()), url = lkSiteUrl() || 'https://example.com/';
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -4720,7 +4722,11 @@ function lkConfigXml(model, o) {
       <key>Label</key><string>MDM Manager</string>
       <key>URL</key><string>${esc(url)}</string>
       <key>IsRemovable</key><${okPin ? 'false' : 'true'}/>
-      <key>FullScreen</key><true/>
+      <key>FullScreen</key><true/>${lkIconB64() ? `
+      <key>Icon</key><data>
+${lkIconB64()}
+      </data>
+      <key>Precomposed</key><true/>` : ''}
     </dict>${okPin ? `
     <dict>
       <key>PayloadType</key><string>com.apple.profileRemovalPassword</string>
@@ -5244,7 +5250,7 @@ meter();
 body{padding-bottom:calc(34px + env(safe-area-inset-bottom))}
 .themebtn.floating{bottom:calc(46px + env(safe-area-inset-bottom))!important}
 body:has(.cookie.show) .themebtn.floating{bottom:calc(140px + env(safe-area-inset-bottom))!important}
-.cookie{bottom:calc(46px + env(safe-area-inset-bottom))!important}
+.cookie{bottom:0!important}
 #toast{bottom:56px!important}
 @media(max-width:560px){body:has(.cookie.show) .themebtn.floating{bottom:calc(215px + env(safe-area-inset-bottom))!important}.tk{font-size:13px}}
 </style>
@@ -7206,6 +7212,37 @@ html body .walletchip{gap:10px;padding-top:5px;padding-bottom:5px}
 #pwaBar #pwaGo{background:#3b82f6;color:#fff}
 #pwaBar #pwaNo{color:#94a3b8;padding:4px 14px}
 #pwaBar button:focus-visible{outline:2px solid #93c5fd}
+</style>
+<style id="foot-align-css">
+/* ===== FOOTER: icon + số liên hệ cân đối, thẳng hàng, không tràn ===== */
+html body .adminfoot{container-type:inline-size;container-name:aft;max-width:100%;overflow-x:clip}
+
+/* tên người phát triển: 1 hàng cân giữa */
+html body .adminfoot .af-name{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;max-width:100%;font-size:clamp(15px,5.4cqw,19px);line-height:1.25}
+html body .adminfoot .af-name>span:not(.af-flag){min-width:0;text-align:center;text-wrap:balance}
+html body .adminfoot .af-name .af-ic{width:34px!important;height:34px!important;flex:0 0 34px}
+html body .adminfoot .af-name .af-flag{flex:0 0 auto;line-height:1}
+
+/* lưới 4 liên hệ: 1 cột (điện thoại) → 2×2 → 1 hàng 4 (màn rất rộng) */
+html body .adminfoot .af-links{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;width:100%;max-width:440px;margin:0 auto;align-items:stretch;justify-content:center}
+@container aft (min-width:520px){html body .adminfoot:not(.authbox .adminfoot) .af-links{grid-template-columns:repeat(2,minmax(0,1fr));max-width:640px}}
+@container aft (min-width:1180px){html body .adminfoot:not(.authbox .adminfoot) .af-links{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1120px}}
+
+/* mỗi thẻ: cột icon cố định 36px + cột chữ → icon luôn thẳng hàng dọc */
+html body .adminfoot a.af-chip,html body #authScreen .adminfoot a.af-chip{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px;align-items:center;width:100%;min-width:0!important;min-height:60px;margin:0;padding:10px 14px;box-sizing:border-box;container-type:inline-size;text-align:center;font-size:22px;line-height:1}
+html body .adminfoot .af-chip .af-ic{display:block;width:36px!important;height:36px!important;flex:none;justify-self:center;align-self:center;margin:0!important;object-fit:contain}
+html body .adminfoot .af-chip .af-tx{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0;text-align:left}
+html body .adminfoot .af-chip .af-tx small{display:block;font-size:12px;line-height:1.2;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* phần số: 1 dòng, số đều nhau, không xuống dòng / không tràn */
+html body .adminfoot .af-chip .af-tx b,html body #authScreen .adminfoot .af-chip .af-tx b{display:block;font-size:clamp(14px,5.2cqw,16.5px);line-height:1.25;font-variant-numeric:tabular-nums lining-nums;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+html body .adminfoot a.af-chip[href^="mailto:"] .af-tx b{font-size:clamp(11px,4.6cqw,14px);letter-spacing:0}
+
+/* quản lý cookie + dòng web: giữa, cân đối */
+html body .adminfoot .ck-wrap{margin-top:12px;text-align:center}
+html body .adminfoot .af-web{display:flex;flex-wrap:nowrap;align-items:center;justify-content:center;gap:8px;width:100%;max-width:100%;margin-top:12px;font-size:13.5px;line-height:1.35}
+html body .adminfoot .af-web img{width:30px!important;height:30px!important;flex:0 0 30px;object-fit:contain}
+html body .adminfoot .af-web span{min-width:0;text-align:center;text-wrap:balance}
+@container aft (max-width:430px){html body .adminfoot .af-web{flex-direction:column;gap:6px}}
 </style>
 <script id="pwa-js">
 (function(){
